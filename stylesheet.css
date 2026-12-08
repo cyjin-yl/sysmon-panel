@@ -1,0 +1,42 @@
+.sysmon-button .sysmon-cluster {
+  spacing: 11px;
+}
+
+.sysmon-item {
+  spacing: 5px;
+}
+
+.sysmon-icon {
+  icon-size: 1.091em;
+}
+
+.sysmon-label {
+  font-weight: bold;
+}
+
+.sysmon-cpu .sysmon-label,
+.sysmon-ram .sysmon-label {
+  min-width: 2.9em;
+  text-align: right;
+}
+
+.sysmon-net .sysmon-label,
+.sysmon-disk .sysmon-label {
+  min-width: 7.8em;
+}
+
+.sysmon-warn {
+  color: #e66100;
+}
+
+.sysmon-err {
+  color: #c01c28;
+}
+
+.sysmon-button.sysmon-dark .sysmon-warn {
+  color: #ff9540;
+}
+
+.sysmon-button.sysmon-dark .sysmon-err {
+  color: #ff7b63;
+}

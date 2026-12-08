@@ -1,0 +1,7 @@
+{
+  "uuid": "sysmon-panel@ezra.local",
+  "name": "System Monitor Panel",
+  "description": "CPU, RAM, network and disk monitor in the panel, styled for GNOME 50.",
+  "version": 1,
+  "shell-version": ["50"]
+}
