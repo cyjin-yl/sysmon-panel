@@ -1,13 +1,19 @@
+.sysmon-button {
+  padding: 0 6px;
+}
+
 .sysmon-button .sysmon-cluster {
   spacing: 1px;
+  margin: 0 4px;
 }
 
 .sysmon-row {
-  spacing: 16px;
+  spacing: 18px;
 }
 
 .sysmon-item {
-  spacing: 4px;
+  spacing: 5px;
+  min-width: 76px;
 }
 
 .sysmon-icon {
@@ -17,19 +23,6 @@
 .sysmon-label {
   font-weight: bold;
   font-size: 10px;
-}
-
-.sysmon-cpu .sysmon-label,
-.sysmon-ram .sysmon-label {
-  min-width: 2.8em;
-}
-
-.sysmon-net .sysmon-label {
-  min-width: 6.6em;
-}
-
-.sysmon-disk .sysmon-label {
-  min-width: 7.4em;
 }
 
 .sysmon-warn {

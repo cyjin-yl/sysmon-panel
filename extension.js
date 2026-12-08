@@ -217,7 +217,7 @@ class SysmonMonitor {
         this._label.ram.set_text(this._mode.ram === 0 ? `${Math.round(ramPct)}%`
             : `${human(ramUsed)}/${human(total)}`);
         this._setState('ram', ramPct >= ERR ? 'sysmon-err' : ramPct >= WARN ? 'sysmon-warn' : null);
-        this._label.net.set_text(`↓${human(this._mode.net === 0 ? netR.rx : this._tot.rx)} ↑${human(this._mode.net === 0 ? netR.tx : this._tot.tx)}`);
+        this._label.net.set_text(`↓${human(this._mode.net === 0 ? netR.rx : this._tot.rx)}↑${human(this._mode.net === 0 ? netR.tx : this._tot.tx)}`);
         this._label.disk.set_text(`R${human(this._mode.disk === 0 ? diskR.r : this._tot.r)} W${human(this._mode.disk === 0 ? diskR.w : this._tot.w)}`);
         const peak = diskR.r + diskR.w;
         this._setState('disk', peak >= DISK_ERR ? 'sysmon-err' : peak >= DISK_WARN ? 'sysmon-warn' : null);
@@ -231,7 +231,6 @@ class SysmonMonitor {
         if (this._settings) {
             for (const id of this._themeIds || [])
                 this._settings.disconnect(id);
-            this._settings.run_disconnected();
             this._settings = null;
         }
         this._btn.destroy();
