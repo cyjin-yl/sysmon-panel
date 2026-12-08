@@ -233,8 +233,11 @@ class SysmonMonitor {
                 this._settings.disconnect(id);
             this._settings = null;
         }
+        if (this._menu) {
+            this._menu.destroy();
+            this._menu = null;
+        }
         this._btn.destroy();
-        this._menu = null;
         if (Main.panel.statusArea?.[STATUS_ID] === this._btn)
             Main.panel.statusArea[STATUS_ID] = null;
     }
