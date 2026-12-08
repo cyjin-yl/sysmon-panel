@@ -5,6 +5,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const STATUS_ID = 'sysmon-panel';
@@ -15,8 +16,8 @@ const DISK_ERR = 500 * 1024 * 1024;
 
 function readProc(path) {
     try {
-        const [ok, text] = Gio.File.new_for_path(path).load_contents_utf8(null);
-        return ok && text != null ? String(text) : null;
+        const [ok, bytes] = Gio.File.new_for_path(path).load_contents(null);
+        return ok && bytes ? new TextDecoder().decode(bytes) : null;
     } catch {
         return null;
     }
@@ -92,37 +93,60 @@ class SysmonMonitor {
     }
 
     _buildUi() {
-        this._btn = new PanelMenu.Button(0.5, 'System Monitor', true);
+        this._btn = new PanelMenu.Button(0.5, 'System Monitor', false);
         this._btn.set_style_class_name('panel-button sysmon-button');
-        this._row = new St.BoxLayout({ orientation: Clutter.Orientation.HORIZONTAL, style_class: 'sysmon-cluster' });
-        this._btn.add_child(this._row);
+        this._cluster = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, style_class: 'sysmon-cluster' });
+        this._btn.add_child(this._cluster);
         this._item = {};
         this._label = {};
+        this._menuItems = {};
         const defs = [
             ['cpu', 'ezra-cpu-symbolic'],
             ['ram', 'ezra-ram-symbolic'],
             ['net', 'ezra-net-symbolic'],
             ['disk', 'ezra-disk-symbolic'],
         ];
-        for (const [id, icon] of defs) {
-            const box = new St.BoxLayout({ orientation: Clutter.Orientation.HORIZONTAL, style_class: `sysmon-item sysmon-${id}` });
-            box.add_child(new St.Icon({ icon_name: icon, style_class: 'sysmon-icon' }));
-            const label = new St.Label({ style_class: 'sysmon-label', text: '--' });
-            box.add_child(label);
-            this._row.add_child(box);
-            this._item[id] = { box, base: `sysmon-item sysmon-${id}` };
-            this._label[id] = label;
+        for (let i = 0; i < defs.length; i += 2) {
+            const row = new St.BoxLayout({ orientation: Clutter.Orientation.HORIZONTAL, style_class: 'sysmon-row' });
+            for (const [id, icon] of defs.slice(i, i + 2)) {
+                const box = new St.BoxLayout({ orientation: Clutter.Orientation.HORIZONTAL, style_class: `sysmon-item sysmon-${id}` });
+                box.add_child(new St.Icon({ icon_name: icon, style_class: 'sysmon-icon' }));
+                const label = new St.Label({ style_class: 'sysmon-label', text: '--' });
+                box.add_child(label);
+                row.add_child(box);
+                this._item[id] = { box, base: `sysmon-item sysmon-${id}` };
+                this._label[id] = label;
+            }
+            this._cluster.add_child(row);
         }
-        this._btn.connect('button-press-event', () => {
-            for (const id of Object.keys(this._mode))
-                this._mode[id] = (this._mode[id] + 1) % 2;
-            this._tick();
-            return Clutter.EVENT_STOP;
-        });
+        this._menu = new PopupMenu.PopupMenu(this._btn, 0.5, St.Side.TOP);
+        this._btn.menu = this._menu;
+        const menuDefs = [
+            ['cpu', 'CPU', ['percent', 'load avg']],
+            ['ram', 'RAM', ['percent', 'used / total']],
+            ['net', 'Network', ['rate', 'total']],
+            ['disk', 'Disk', ['rate', 'total']],
+        ];
+        for (const [id, name, modes] of menuDefs) {
+            const item = new PopupMenu.PopupMenuItem('', { reactive: true });
+            item.connect('activate', () => {
+                this._mode[id] = 1 - this._mode[id];
+                this._refreshMenu(menuDefs);
+                this._tick();
+            });
+            this._menu.addMenuItem(item);
+            this._menuItems[id] = { item, name, modes };
+        }
+        this._refreshMenu(menuDefs);
         const existing = Main.panel.statusArea?.[STATUS_ID];
         if (existing)
             existing.destroy();
         Main.panel.addToStatusArea(STATUS_ID, this._btn, 0, 'right');
+    }
+
+    _refreshMenu(menuDefs) {
+        for (const [id, m] of Object.entries(this._menuItems))
+            m.item.label.set_text(`${m.name}: ${m.modes[this._mode[id]]}`);
     }
 
     _watchTheme() {
@@ -211,6 +235,7 @@ class SysmonMonitor {
             this._settings = null;
         }
         this._btn.destroy();
+        this._menu = null;
         if (Main.panel.statusArea?.[STATUS_ID] === this._btn)
             Main.panel.statusArea[STATUS_ID] = null;
     }
