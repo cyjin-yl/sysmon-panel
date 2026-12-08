@@ -3,7 +3,8 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
 
-import { Main } from 'resource:///org/gnome/shell/ui/main.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const STATUS_ID = 'sysmon-panel';
@@ -91,14 +92,10 @@ class SysmonMonitor {
     }
 
     _buildUi() {
-        this._btn = new St.Button({
-            reactive: true,
-            can_focus: true,
-            track_hover: true,
-            style_class: 'panel-button sysmon-button',
-        });
-        this._row = new St.BoxLayout({ horizontal: true, style_class: 'sysmon-cluster' });
-        this._btn.set_child(this._row);
+        this._btn = new PanelMenu.Button(0.5, 'System Monitor', true);
+        this._btn.set_style_class_name('panel-button sysmon-button');
+        this._row = new St.BoxLayout({ orientation: Clutter.Orientation.HORIZONTAL, style_class: 'sysmon-cluster' });
+        this._btn.add_child(this._row);
         this._item = {};
         this._label = {};
         const defs = [
@@ -108,7 +105,7 @@ class SysmonMonitor {
             ['disk', 'ezra-disk-symbolic'],
         ];
         for (const [id, icon] of defs) {
-            const box = new St.BoxLayout({ horizontal: true, style_class: `sysmon-item sysmon-${id}` });
+            const box = new St.BoxLayout({ orientation: Clutter.Orientation.HORIZONTAL, style_class: `sysmon-item sysmon-${id}` });
             box.add_child(new St.Icon({ icon_name: icon, style_class: 'sysmon-icon' }));
             const label = new St.Label({ style_class: 'sysmon-label', text: '--' });
             box.add_child(label);
@@ -116,10 +113,11 @@ class SysmonMonitor {
             this._item[id] = { box, base: `sysmon-item sysmon-${id}` };
             this._label[id] = label;
         }
-        this._btn.connect('clicked', () => {
+        this._btn.connect('button-press-event', () => {
             for (const id of Object.keys(this._mode))
                 this._mode[id] = (this._mode[id] + 1) % 2;
             this._tick();
+            return Clutter.EVENT_STOP;
         });
         const existing = Main.panel.statusArea?.[STATUS_ID];
         if (existing)
@@ -128,7 +126,7 @@ class SysmonMonitor {
     }
 
     _watchTheme() {
-        const s = Gio.settings_new('org.gnome.desktop.interface');
+        const s = Gio.Settings.new('org.gnome.desktop.interface');
         this._settings = s;
         const apply = () => {
             const dark = s.get_string('color-scheme') === 'prefer-dark'
